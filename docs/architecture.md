@@ -28,7 +28,7 @@ Jedna doména, žádný CORS (proxy i API jsou same-origin). V devu tutéž roli
 |---|---|---|
 | `Packer.Domain` | entity, value objects, invarianty, doménové výjimky | nic |
 | `Packer.Application` | use cases, business pravidla, DTO, porty (rozhraní) | `Domain` |
-| `Packer.Infrastructure` | `AppDbContext`, migrace, Identity, e-mail, externí služby | `Domain`, `Application` |
+| `Packer.Infrastructure` | `AppDbContext`, migrace, Identity, seed systémových šablon, `SystemClock`, `HttpContextCurrentUser` | `Domain`, `Application` |
 | `Packer.Api` | endpointy, validace vstupu, DI, middleware, OpenAPI | všechny |
 
 Pravidlo: **`Api` neobsahuje rozhodnutí, jen překlad.** Kdyby endpoint obsahoval `if (user.CanEdit(trip))`,
@@ -48,12 +48,17 @@ GET /api/trips/{id}
 
 ```
 Packer.Application/
-  Trips/           CreateTrip/, GetTrips/, GetTrip/, CreateCategory/, CreateItem/,
-                   SetItemPacked/, DeleteItem/, CreateBag/, UpdateBag/, DeleteBag/,
-                   AssignCategoryBag/, SetTripArchived/, ImportTemplates/,
-                   TripQueries.cs, TripDetails.cs
-  Templates/       GetTemplates/, GetTemplate/
-  Common/          IAppDbContext.cs, IClock.cs, ICurrentUser.cs, Exceptions/
+  Trips/           výlet:     GetTrips/, GetTrip/, CreateTrip/, UpdateTrip/, DeleteTrip/,
+                              DuplicateTrip/, SetTripArchived/, ImportTemplates/
+                   kategorie: CreateCategory/, UpdateCategory/, DeleteCategory/, AssignCategoryBag/
+                   položka:   CreateItem/, UpdateItem/, DeleteItem/, SetItemPacked/
+                   bag:       CreateBag/, UpdateBag/, DeleteBag/
+                   TripQueries.cs, TripDetails.cs, TripSummary.cs
+  Templates/       šablona:   GetTemplates/, GetTemplate/, CreateTemplate/, UpdateTemplate/,
+                              DeleteTemplate/, DuplicateTemplate/
+                   položka:   AddTemplateItem/, UpdateTemplateItem/, DeleteTemplateItem/
+                   TemplateQueries.cs
+  Common/          IAppDbContext.cs, IClock.cs, ICurrentUser.cs, ValidationErrors.cs, Exceptions/
 ```
 
 Feature = složka. Ne `Services/`, ne `Handlers/`. Důvod: když potřebuješ změnit "přidání položky",
