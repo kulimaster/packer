@@ -127,7 +127,14 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: async () => {
-      await api.POST('/api/auth/logout');
+      const { error, response } = await api.POST('/api/auth/logout');
+
+      // 401 = session už neexistuje, takže cíl (být odhlášený) je splněný.
+      // Jiná chyba znamená, že server uživatele pořád drží přihlášeného – UI nesmí tvrdit opak.
+      if (error && response.status !== 401) {
+        throw toApiError(error, response.status);
+      }
+
       invalidateCsrfToken();
     },
     onSuccess: () => {

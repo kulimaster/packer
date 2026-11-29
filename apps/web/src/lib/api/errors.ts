@@ -11,7 +11,15 @@ export function errorText(error: unknown, t: I18n['t']): string | null {
   }
 
   if (error instanceof ApiError) {
-    return error.body.code === 'network_error' ? t('error.network') : error.message;
+    if (error.body.code === 'network_error') {
+      return t('error.network');
+    }
+
+    if (error.body.code === 'csrf_invalid') {
+      return t('error.sessionChanged');
+    }
+
+    return error.message;
   }
 
   return error instanceof Error ? error.message : t('common.somethingWentWrong');

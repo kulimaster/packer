@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { onCsrfRejected } from '@/lib/api/client';
 import { I18nProvider } from '@/lib/i18n';
 
 /**
@@ -20,6 +21,10 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  // Odmítnutý CSRF token = session se změnila mimo tohle okno. Načteme znovu všechno,
+  // aby appka ukazovala data uživatele, který je opravdu přihlášený (nebo login).
+  useEffect(() => onCsrfRejected(() => void queryClient.invalidateQueries()), [queryClient]);
 
   return (
     <I18nProvider>

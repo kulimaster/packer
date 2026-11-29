@@ -119,3 +119,9 @@ PUT  /api/auth/password  → 204 (aktuální session zůstává, ostatní se odh
 
 **Token je vázaný na uživatele.** Po `register`/`login`/`logout` je token získaný dřív neplatný –
 klient si musí vyžádat nový (`GET /api/auth/csrf`). Jinak dostane `400 csrf_invalid`.
+
+Totéž se stane, když se session změní mimo aktuální okno (odhlášení nebo přihlášení jiného
+uživatele v jiném panelu). Webový klient (`src/lib/api/client.ts`) na `csrf_invalid` zahodí token
+a znovu načte všechny dotazy včetně `/api/auth/me`. Mutaci **neopakuje** automaticky – nový token
+by mohl patřit jinému uživateli a akce by proběhla pod cizím účtem. Uživatel uvidí hlášku
+a další pokus už jde s platným tokenem.
