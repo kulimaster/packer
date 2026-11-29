@@ -14,6 +14,8 @@ export const cs = {
   'common.optional': 'Nepovinné',
   'common.close': 'Zavřít',
   'error.network': 'Server neodpovídá. Zkontroluj připojení a zkus to znovu.',
+  'error.sessionChanged':
+    'Přihlášení se mezitím změnilo, třeba v jiném okně. Zkus to prosím znovu.',
 
   // navigace a aplikace
   'nav.trips': 'Výlety',

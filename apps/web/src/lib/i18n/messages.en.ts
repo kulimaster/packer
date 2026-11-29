@@ -12,6 +12,8 @@ export const en: Messages = {
   'common.optional': 'Optional',
   'common.close': 'Close',
   'error.network': 'Server is not reachable. Check your connection and try again.',
+  'error.sessionChanged':
+    'Your sign-in changed in the meantime, maybe in another window. Please try again.',
 
   'nav.trips': 'Trips',
   'nav.templates': 'Templates',

@@ -32,6 +32,9 @@ export const api = createClient<paths>({
   baseUrl: '',
   // Cookie je httpOnly, takže se musí posílat i napříč origin (dev proxy, produkce Caddy).
   credentials: 'include',
+  // openapi-fetch si jinak `globalThis.fetch` uloží už při vytvoření klienta.
+  // Takhle ho jde v testech a Storybooku podvrhnout i po importu modulu.
+  fetch: (request) => globalThis.fetch(request),
 });
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -57,6 +60,37 @@ export function invalidateCsrfToken() {
   csrfToken = null;
 }
 
+type CsrfRejectedListener = () => void;
+
+const csrfRejectedListeners = new Set<CsrfRejectedListener>();
+
+/**
+ * Zavolá se, když API odmítne token (`400 csrf_invalid`). Nejčastěji proto, že se
+ * v jiném okně někdo odhlásil nebo přihlásil jako jiný uživatel – appka má pak
+ * zastaralý pohled na session a měla by si ho načíst znovu.
+ */
+export function onCsrfRejected(listener: CsrfRejectedListener): () => void {
+  csrfRejectedListeners.add(listener);
+  return () => {
+    csrfRejectedListeners.delete(listener);
+  };
+}
+
+async function isCsrfRejection(response: Response): Promise<boolean> {
+  if (response.status !== 400) {
+    return false;
+  }
+
+  try {
+    const body: unknown = await response.clone().json();
+    return (
+      typeof body === 'object' && body !== null && 'code' in body && body.code === 'csrf_invalid'
+    );
+  } catch {
+    return false;
+  }
+}
+
 // Každá mutace si token doplní sama, volající kód se o CSRF nestará.
 api.use({
   async onRequest({ request }) {
@@ -65,6 +99,19 @@ api.use({
     }
 
     return request;
+  },
+  async onResponse({ request, response }) {
+    // Mutace se záměrně neopakuje automaticky: když se mezitím změnil uživatel, nový token
+    // by patřil jemu a akce by proběhla pod cizím účtem. Zahodíme token a necháme appku
+    // načíst session znovu; další pokus už dostane platný token.
+    if (!SAFE_METHODS.has(request.method) && (await isCsrfRejection(response))) {
+      invalidateCsrfToken();
+      for (const listener of csrfRejectedListeners) {
+        listener();
+      }
+    }
+
+    return response;
   },
 });
 
