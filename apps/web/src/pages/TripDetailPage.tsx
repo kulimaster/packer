@@ -151,14 +151,13 @@ function TripDetailContent({ trip, tripId }: { trip: TripDetailsDto; tripId: str
   const bags = trip.bags.map(toPackingBag);
   const archived = trip.isArchived;
 
-  /** Cover formulář neřeší – posíláme současný, ať ho úprava nesmaže. */
   const handleUpdateTrip = (values: TripValues) => {
     updateTrip.mutate(
       {
         tripId,
         title: values.title,
         destination: values.destination || null,
-        coverImage: trip.coverImage ?? null,
+        coverImage: values.coverImage ?? null,
         startDate: values.startDate || null,
         endDate: values.endDate || null,
       },
@@ -425,6 +424,7 @@ function TripDetailContent({ trip, tripId }: { trip: TripDetailsDto; tripId: str
             destination: trip.destination ?? '',
             startDate: trip.startDate ?? '',
             endDate: trip.endDate ?? '',
+            coverImage: trip.coverImage ?? null,
           }}
           onSubmit={handleUpdateTrip}
           onCancel={() => setEditingTrip(false)}

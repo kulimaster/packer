@@ -58,7 +58,7 @@ function TripsBoard({ displayName }: { displayName: string }) {
       {
         title: values.title,
         destination: values.destination || null,
-        coverImage: null,
+        coverImage: values.coverImage ?? null,
         startDate: values.startDate || null,
         endDate: values.endDate || null,
       },
