@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useI18n, type I18n } from '@/lib/i18n';
+import { CoverField } from './cover-field';
 
 /** Schéma se staví až s překladačem – validační hlášky patří do katalogu. */
 function tripSchema(t: I18n['t']) {
@@ -19,6 +20,8 @@ function tripSchema(t: I18n['t']) {
       destination: z.string().trim().max(160, t('tripForm.validation.destinationMax')).optional(),
       startDate: z.string().optional(),
       endDate: z.string().optional(),
+      /** Id fotky z registru `covers`; `null` = bez fotky. */
+      coverImage: z.string().nullable().optional(),
     })
     .refine(
       (values) => !values.startDate || !values.endDate || values.endDate >= values.startDate,
@@ -42,7 +45,7 @@ export type TripFormProps = {
   fieldErrors?: Record<string, string[]>;
 };
 
-/** Formulář výletu pro založení i úpravu. Cover se mění jen přes šablony/covers, ne tady. */
+/** Formulář výletu pro založení i úpravu, včetně výběru výchozí fotky z registru `covers`. */
 export function TripForm({
   mode = 'create',
   defaultValues,
@@ -57,7 +60,14 @@ export function TripForm({
 
   const form = useForm<TripValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: '', destination: '', startDate: '', endDate: '', ...defaultValues },
+    defaultValues: {
+      title: '',
+      destination: '',
+      startDate: '',
+      endDate: '',
+      coverImage: null,
+      ...defaultValues,
+    },
   });
 
   const fieldError = (field: keyof TripValues) =>
@@ -98,6 +108,14 @@ export function TripForm({
           {...form.register('endDate')}
         />
       </div>
+
+      <Controller
+        control={form.control}
+        name="coverImage"
+        render={({ field }) => (
+          <CoverField value={field.value ?? null} onChange={field.onChange} disabled={pending} />
+        )}
+      />
 
       {error ? (
         <p role="alert" className="rounded-input bg-danger-bg px-3 py-2 text-sm text-danger-fg">

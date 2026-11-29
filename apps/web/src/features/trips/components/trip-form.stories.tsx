@@ -32,6 +32,7 @@ export const Edit: Story = {
       destination: 'Tokyo & Kyoto, Japan',
       startDate: '2026-05-01',
       endDate: '2026-05-12',
+      coverImage: 'asia-tokyo',
     },
   },
 };
